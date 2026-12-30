@@ -35,11 +35,31 @@
         dest: "{{ ansible_user_dir }}/.oh-my-zsh/"
         version: "master"
 
+    - name: "Create directories"
+      ansible.builtin.file:
+        state: "directory"
+        path: "{{ ansible_user_dir }}/.oh-my-zsh/custom/{{ item }}"
+        mode: "0755"
+      loop:
+        - "plugins"
+        - "completions"
+
     - name: "Clone zsh-autosuggestions"
       ansible.builtin.git:
         repo: "https://github.com/zsh-users/zsh-autosuggestions"
         dest: "{{ ansible_user_dir }}/.oh-my-zsh/custom/plugins/zsh-autosuggestions/"
         version: "master"
+
+    - name: "Clone zsh-syntax-highlighting"
+      ansible.builtin.git:
+        repo: "https://github.com/zsh-users/zsh-autosuggestions"
+        dest: "{{ ansible_user_dir }}/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting/"
+        version: "master"
+
+    - name: "Generate ripgrep completions"
+      ansible.builtin.shell:
+        cmd: "rg --generate complete-zsh > {{ ansible_user_dir }}/.oh-my-zsh/custom/completions/_rg"
+      changed_when: true
 
 - name: "Setup Starship"
   ansible.builtin.template:
